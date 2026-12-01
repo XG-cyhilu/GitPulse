@@ -25,6 +25,15 @@
     return Number(value || 0).toLocaleString('zh-CN');
   };
 
+  // GitHub 很多仓库描述里带 :shortcode: 形式的 emoji 标记，展示时清掉
+  GP.cleanText = function (text) {
+    if (!text) return '';
+    return String(text)
+      .replace(/:[a-z0-9_+\-]+:/gi, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  };
+
   GP.formatDate = function (text) {
     if (!text) return '--';
     const date = new Date(text);

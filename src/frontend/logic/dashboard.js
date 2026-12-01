@@ -10,10 +10,10 @@
   function renderKpi() {
     const totals = GP.totals();
     const cards = [
-      { label: '追踪仓库', value: totals.repos, delta: totals.repos ? '按 Star 排序' : '还没有仓库' },
-      { label: 'Star 总数', value: GP.formatNumber(totals.stars), delta: GP.formatFull(totals.stars) + ' 个' },
-      { label: '今日新增', value: '+' + totals.today, delta: totals.today > 0 ? '还在涨' : '今天没有变化' },
-      { label: '近 7 天新增', value: '+' + totals.week, delta: '基于每日快照' },
+      { label: '追踪仓库', value: totals.repos, delta: totals.repos ? '按 Star 排序' : '还没有仓库', up: false },
+      { label: 'Star 总数', value: GP.formatNumber(totals.stars), delta: GP.formatFull(totals.stars) + ' 个', up: false },
+      { label: '今日新增', value: '+' + totals.today, delta: totals.today > 0 ? '还在涨' : '今天没有变化', up: totals.today > 0 },
+      { label: '近 7 天新增', value: '+' + totals.week, delta: '基于每日快照', up: totals.week > 0 },
     ];
     document.getElementById('kpiRow').innerHTML = cards
       .map(function (card) {
@@ -21,7 +21,7 @@
           '<div class="kpi__card">' +
           '<div class="kpi__label">' + card.label + '</div>' +
           '<div class="kpi__value">' + card.value + '</div>' +
-          '<div class="kpi__delta ' + (String(card.value).indexOf('+') === 0 ? 'kpi__delta--up' : 'kpi__delta--flat') + '">' + card.delta + '</div>' +
+          '<div class="kpi__delta ' + (card.up ? 'kpi__delta--up' : 'kpi__delta--flat') + '">' + card.delta + '</div>' +
           '</div>'
         );
       })
@@ -38,9 +38,10 @@
       : '还没有快照，添加仓库后开始记录';
     host.innerHTML = window.Charts.areaChart(series, {
       width: Math.max(520, host.clientWidth || 880),
-      height: 260,
+      height: series.length > 1 ? 278 : 186,
       formatValue: GP.formatNumber,
     });
+    host.style.height = (series.length > 1 ? 278 : 186) + 'px';
   }
 
   function renderRank() {
@@ -66,11 +67,13 @@
           '<div class="rank__avatar">' + String(meta.owner || repo.owner).slice(0, 2).toUpperCase() + '</div>' +
           '<div class="rank__name">' +
           '<div class="rank__repo">' + repo.id + '</div>' +
-          '<div class="rank__desc">' + (meta.description || '暂无描述') + '</div>' +
+          '<div class="rank__desc">' + (GP.cleanText(meta.description) || '暂无描述') + '</div>' +
           '</div>' +
           '<div class="rank__stars">★ ' + GP.formatFull(stars) + '</div>' +
           '<div class="rank__delta">' + (delta === null ? '--' : (delta >= 0 ? '+' : '') + delta) + '</div>' +
-          '<div class="rank__spark">' + window.Charts.sparkline(series, 96, 28) + '</div>' +
+          '<div class="rank__spark">' +
+          (series.length > 1 ? window.Charts.sparkline(series, 96, 28) : '<span class="rank__spark--none">待积累</span>') +
+          '</div>' +
           '</div>'
         );
       })

@@ -92,14 +92,18 @@
           '<div class="repo-card__owner">' + (meta.owner || repo.owner) + (meta.language ? ' · ' + meta.language : '') + '</div>' +
           '</div>' +
           '</div>' +
-          '<p class="repo-card__desc">' + (meta.description || '暂无描述') + '</p>' +
+          '<p class="repo-card__desc">' + (GP.cleanText(meta.description) || '暂无描述') + '</p>' +
           '<div class="repo-card__stats">' +
           '<span class="repo-card__stat">★ <b>' + GP.formatFull(stars) + '</b></span>' +
           '<span class="repo-card__stat">Fork <b>' + GP.formatFull(meta.forks || 0) + '</b></span>' +
           '<span class="repo-card__stat">Issue <b>' + GP.formatFull(meta.issues || 0) + '</b></span>' +
           '</div>' +
           '<div class="repo-card__foot">' +
-          '<div class="repo-card__spark">' + window.Charts.sparkline(series, 104, 30) + '</div>' +
+          '<div class="repo-card__trend">' +
+          (delta === null
+            ? '<span class="repo-card__trend--none">刚刚收录，明天起有走势</span>'
+            : '近 14 天 <b class="' + (delta >= 0 ? 'is-up' : 'is-down') + '">' + (delta >= 0 ? '+' : '') + GP.formatFull(delta) + '</b>') +
+          '</div>' +
           '<div class="repo-card__actions">' +
           '<button class="btn btn--ghost" data-act="open" data-id="' + repo.id + '">打开</button>' +
           '<button class="btn btn--ghost btn--danger" data-act="remove" data-id="' + repo.id + '">移除</button>' +

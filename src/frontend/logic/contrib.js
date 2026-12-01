@@ -128,9 +128,9 @@
       renderHeatmap(result.data);
       renderKpi(result.data);
       document.getElementById('contribMeta').textContent =
-        name + ' · ' + (result.cached ? '本地缓存' : '刚刚抓取') + ' · ' + GP.formatDate(result.data.fetchedAt);
+        (result.cached ? '本地缓存' : '刚刚抓取') + ' · ' + GP.formatDate(result.data.fetchedAt);
       document.getElementById('contribSub').textContent = name + ' 过去一年的贡献热力图';
-      GP.setStatus('已加载 ' + name + ' 的贡献');
+      if (GP.view === 'contrib') GP.setStatus('已加载 ' + name + ' 的贡献');
     } catch (err) {
       heatHost.innerHTML = '<div class="empty"><div class="empty__title">出错了</div>' + err.message + '</div>';
     } finally {
