@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>GitPulse</title>
+  <link rel="stylesheet" href="styles/base.css" />
+  <link rel="stylesheet" href="styles/dashboard.css" />
+  <link rel="stylesheet" href="styles/repos.css" />
+  <link rel="stylesheet" href="styles/contrib.css" />
+  <link rel="stylesheet" href="styles/settings.css" />
+</head>
+<body>
+  <header class="titlebar">
+    <div class="titlebar__brand">
+      <svg viewBox="0 0 16 16" class="titlebar__logo" aria-hidden="true">
+        <path d="M1.5 8.5h3l2-4 3 8 2-4h3" fill="none" stroke="#0f6cbd" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <span class="titlebar__name">GitPulse</span>
+      <span class="titlebar__badge">Star 与贡献可视化</span>
+    </div>
+    <div class="titlebar__status" id="statusText">正在读取本地数据</div>
+  </header>
+
+  <div class="shell">
+    <nav class="nav">
+      <div class="nav__group">
+        <button class="nav__item is-active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" class="nav__icon"><path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6V11h-6zm0-11h6V4h-6z" fill="currentColor" stroke="none"/></svg>
+          <span>概览</span>
+        </button>
+        <button class="nav__item" data-view="repos">
+          <svg viewBox="0 0 24 24" class="nav__icon"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 20a3 3 0 0 1 0-6h11" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>仓库</span>
+          <span class="nav__count" id="navRepoCount">0</span>
+        </button>
+        <button class="nav__item" data-view="contrib">
+          <svg viewBox="0 0 24 24" class="nav__icon"><path d="M4 5h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 11h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 17h4v3H4zm6 0h4v3h-4zm6 0h4v3h-4z" fill="currentColor" stroke="none"/></svg>
+          <span>贡献</span>
+        </button>
+      </div>
+      <div class="nav__group">
+        <button class="nav__item" data-view="settings">
+          <svg viewBox="0 0 24 24" class="nav__icon"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5v2.4M12 18.1v2.4M3.5 12h2.4M18.1 12h2.4M6 6l1.7 1.7M16.3 16.3L18 18M18 6l-1.7 1.7M7.7 16.3L6 18" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>设置</span>
+        </button>
+      </div>
+      <div class="nav__foot" id="navFoot"></div>
+    </nav>
+
+    <main class="content">
+      <section class="view is-active" id="view-dashboard">
+        <div class="view__head">
+          <div>
+            <h1 class="view__title">概览</h1>
+            <p class="view__sub" id="dashSub">还没有数据</p>
+          </div>
+          <div class="view__actions">
+            <button class="btn" id="btnRefresh">刷新数据</button>
+          </div>
+        </div>
+        <div class="kpi" id="kpiRow"></div>
+        <div class="card chart-card">
+          <div class="card__head">
+            <div>
+              <h2 class="card__title">Star 总量走势</h2>
+              <p class="card__sub" id="chartSub">近 30 天</p>
+            </div>
+            <div class="chart-legend"><span class="dot"></span> 全部仓库合计</div>
+          </div>
+          <div class="chart-host" id="starChart"></div>
+        </div>
+        <div class="card">
+          <div class="card__head">
+            <h2 class="card__title">仓库排行</h2>
+            <p class="card__sub">按 Star 数排序，右侧是近 14 天走势</p>
+          </div>
+          <div id="rankList" class="rank"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-repos">
+        <div class="view__head">
+          <div>
+            <h1 class="view__title">仓库</h1>
+            <p class="view__sub">填「作者/仓库」，前缀会自动补成 github.com</p>
+          </div>
+        </div>
+        <div class="card add-card">
+          <div class="add-row">
+            <div class="add-input">
+              <span class="add-prefix">https://github.com/</span>
+              <input id="repoInput" type="text" spellcheck="false" placeholder="microsoft/fluentui" />
+            </div>
+            <button class="btn btn--primary" id="btnAdd">添加仓库</button>
+          </div>
+          <p class="add-hint" id="addHint">支持粘贴完整链接，会自动去掉多余部分</p>
+        </div>
+        <div class="repo-grid" id="repoGrid"></div>
+      </section>
+
+      <section class="view" id="view-contrib">
+        <div class="view__head">
+          <div>
+            <h1 class="view__title">贡献</h1>
+            <p class="view__sub" id="contribSub">按仓库作者抓取过去一年的贡献热力图</p>
+          </div>
+          <div class="view__actions">
+            <input id="loginInput" class="input" type="text" spellcheck="false" list="ownerList" placeholder="GitHub 用户名" />
+            <datalist id="ownerList"></datalist>
+            <button class="btn" id="btnContrib">抓取</button>
+          </div>
+        </div>
+        <div class="kpi" id="contribKpi"></div>
+        <div class="card">
+          <div class="card__head">
+            <h2 class="card__title">贡献日历</h2>
+            <p class="card__sub" id="contribMeta">未加载</p>
+          </div>
+          <div class="heatmap-host" id="heatmap"></div>
+          <div class="heatmap-legend">
+            <span>少</span>
+            <span class="cell lv0"></span>
+            <span class="cell lv1"></span>
+            <span class="cell lv2"></span>
+            <span class="cell lv3"></span>
+            <span class="cell lv4"></span>
+            <span>多</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="view__head">
+          <div>
+            <h1 class="view__title">设置</h1>
+            <p class="view__sub">抓取频率、令牌与本地数据</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__head"><h2 class="card__title">GitHub 令牌</h2></div>
+          <p class="setting-desc">不填也能用，只是未登录每小时只有 60 次请求；填了会提到 5000 次，私有仓库也能读。</p>
+          <div class="setting-row">
+            <input id="tokenInput" type="password" class="input" placeholder="ghp_xxx（留空表示匿名访问）" />
+            <button class="btn" id="btnToken">保存令牌</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__head"><h2 class="card__title">网络</h2></div>
+          <p class="setting-desc">直连不通时填代理，或者把 API 与贡献页换成镜像地址。FastGitHub 一类工具通常会把系统代理设好，代理留空就会自动跟随系统。</p>
+          <div class="setting-row">
+            <label class="setting-label">代理地址</label>
+            <input id="proxyInput" class="input" type="text" spellcheck="false" placeholder="http://127.0.0.1:7890（留空跟随系统）" />
+          </div>
+          <div class="setting-row">
+            <label class="setting-label">API 地址</label>
+            <input id="apiInput" class="input" type="text" spellcheck="false" placeholder="https://api.github.com" />
+          </div>
+          <div class="setting-row">
+            <label class="setting-label">网页地址</label>
+            <input id="htmlInput" class="input" type="text" spellcheck="false" placeholder="https://github.com" />
+          </div>
+          <div class="setting-row">
+            <button class="btn" id="btnNetwork">保存网络设置</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__head"><h2 class="card__title">自动抓取</h2></div>
+          <div class="setting-row">
+            <label class="setting-label">抓取间隔</label>
+            <select class="select" id="intervalSelect">
+              <option value="1">每 1 小时</option>
+              <option value="3">每 3 小时</option>
+              <option value="6">每 6 小时</option>
+              <option value="12">每 12 小时</option>
+              <option value="24">每天一次</option>
+            </select>
+          </div>
+          <p class="setting-desc" id="lastRunText">上次抓取：--</p>
+        </div>
+        <div class="card">
+          <div class="card__head"><h2 class="card__title">本地数据</h2></div>
+          <div class="setting-row">
+            <span class="setting-label">存储位置</span>
+            <code class="code" id="dataPath">--</code>
+          </div>
+          <div class="setting-row">
+            <button class="btn" id="btnRefresh2">立即抓取全部仓库</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="logic/charts.js"></script>
+  <script src="logic/app.js"></script>
+  <script src="logic/dashboard.js"></script>
+  <script src="logic/repos.js"></script>
+  <script src="logic/contrib.js"></script>
+  <script src="logic/settings.js"></script>
+  <script src="logic/boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.setting-desc { margin: 0 0 12px; font-size: 12px; color: var(--text-2); line-height: 1.7; }
+.setting-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.setting-row .input { flex: 1; }
+.setting-label { width: 88px; font-size: 13px; color: var(--text-2); }
+.setting-row .code { flex: 1; }

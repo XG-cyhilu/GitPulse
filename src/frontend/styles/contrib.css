@@ -1,0 +1,47 @@
+.heatmap-host {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.heatmap__col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+.heatmap__label {
+  height: 14px;
+  font-size: 9px;
+  line-height: 14px;
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: visible;
+}
+.heatmap__cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #ebedf0;
+}
+.heatmap__cell.lv1 { background: #c6e3b0; }
+.heatmap__cell.lv2 { background: #8ccf77; }
+.heatmap__cell.lv3 { background: #3fa34d; }
+.heatmap__cell.lv4 { background: #1f7a3d; }
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+.heatmap-legend .cell { width: 12px; height: 12px; border-radius: 3px; }
+.heatmap-legend .cell.lv0 { background: #ebedf0; }
+.heatmap-legend .cell.lv1 { background: #c6e3b0; }
+.heatmap-legend .cell.lv2 { background: #8ccf77; }
+.heatmap-legend .cell.lv3 { background: #3fa34d; }
+.heatmap-legend .cell.lv4 { background: #1f7a3d; }
