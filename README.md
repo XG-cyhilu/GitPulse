@@ -5,11 +5,8 @@
 ## 启动
 
 ```powershell
-cd D:\XGstudio\GitPulse
 npm start
 ```
-
-Electron 45.5.0 已复用 WebHub 的依赖，不用重装。
 
 ## 用法
 
